@@ -2,11 +2,11 @@
 // Conventions (documented on the site):
 //  - Period: calendar year Y (1 Jan - 31 Dec). AY (Y+1)-(Y+2).
 //  - All conversions use SBI TT buying rate (TTBR). If no rate on a date (holiday), use the last earlier rate.
-//  - Initial value: qty x acquisition price (cost, or FMV close on acquisition date) x TTBR(acquisition date).
+//  - Initial value: total cost in USD (or qty x closing price on acquisition date) x TTBR(acquisition date).
 //  - Peak value: max over trading days in Y the lot is held of qty_held x close x TTBR(day).
 //  - Closing value: qty held at 31 Dec x last close on/before 31 Dec x TTBR(31 Dec or last earlier).
-//  - Dividends and sale proceeds (gross amount credited / sale proceeds): TTBR of the last day of the
-//    month preceding the receipt/sale month (Rule 115), falling back to the last earlier available rate.
+//  - Dividends and sale proceeds: TTBR on the date credited / date of sale (previous working day if no rate),
+//    matching the date-specific approach used for the other Schedule FA columns.
 //  - Sales are matched to lots FIFO (oldest acquisition first) unless a lot is specified.
 (function (root) {
   function lastOnOrBefore(dates, d) { // binary search, dates sorted asc
@@ -52,8 +52,9 @@
       const heldDuringYear = l.date <= Y1 && (qtyHeld(l, Y0) > 1e-9 || l.date >= Y0 || l.sold.some(x => x.date >= Y0));
       if (!heldDuringYear) continue;
       const acqRate = rateOn(ttbr, l.date);
-      const acqPx = l.price != null && l.price !== '' ? { price: +l.price, date: l.date } : priceOn(px, l.date);
-      const initial = l.qty * acqPx.price * acqRate.rate;
+      const hasCost = l.cost != null && l.cost !== '' && +l.cost > 0;
+      const acqPx = hasCost ? { price: +l.cost / l.qty, date: l.date } : priceOn(px, l.date);
+      const initial = (hasCost ? +l.cost : l.qty * acqPx.price) * acqRate.rate;
       // peak
       let peak = 0, peakInfo = null;
       for (let i = 0; i < px.d.length; i++) {
@@ -73,16 +74,25 @@
       for (const dv of divs) {
         const tot = lots.reduce((a, x) => a + qtyHeld(x, prevDay(dv.date)), 0);
         const mine = qtyHeld(l, prevDay(dv.date));
-        if (tot > 0 && mine > 0) divInr += dv.amountUsd * (mine / tot) * rule115Rate(ttbr, dv.date).rate;
+        if (tot > 0 && mine > 0) divInr += dv.amountUsd * (mine / tot) * rateOn(ttbr, dv.date).rate;
       }
       let saleInr = 0;
-      for (const s of l.sold) if (s.date >= Y0 && s.date <= Y1) saleInr += s.proceedsUsd * rule115Rate(ttbr, s.date).rate;
-      rows.push({ ticker: h.ticker, lotId: l.id, acquired: l.date, qty: l.qty, initial: r2(initial), peak: r2(peak), closing: r2(closing), dividends: r2(divInr), saleProceeds: r2(saleInr),
+      for (const s of l.sold) if (s.date >= Y0 && s.date <= Y1) saleInr += s.proceedsUsd * rateOn(ttbr, s.date).rate;
+      const daily = {}; for (let i = 0; i < px.d.length; i++) { const d = px.d[i]; if (d < Y0) continue; if (d > Y1) break; const q = Math.max(qtyHeld(l, d), d === l.date ? l.qty : qtyHeld(l, prevDay(d))); if (q > 1e-9) daily[d] = q * px.c[i] * rateOn(ttbr, d).rate; }
+      rows.push({ daily, ticker: h.ticker, lotId: l.id, acquired: l.date, qty: l.qty, initial: r2(initial), peak: r2(peak), closing: r2(closing), dividends: r2(divInr), saleProceeds: r2(saleInr),
         detail: { acqPrice: acqPx.price, acqRate: acqRate.rate, acqRateDate: acqRate.date, peakInfo, closeInfo } });
     }
     return { rows, warnings };
   }
+  // One row per company: sums, earliest date, and peak of the combined daily value.
+  function aggregate(rows) {
+    if (!rows.length) return null;
+    const daily = {}; for (const r of rows) for (const d in r.daily) daily[d] = (daily[d] || 0) + r.daily[d];
+    let peak = 0, pd = null; for (const d in daily) if (daily[d] > peak) { peak = daily[d]; pd = d; }
+    const sum = k => rows.reduce((a, r) => a + r[k], 0);
+    return { ticker: rows[0].ticker, lotId: 'ALL', acquired: rows.map(r => r.acquired).sort()[0], qty: sum('qty'), initial: sum('initial'), peak: Math.round(peak), closing: sum('closing'), dividends: sum('dividends'), saleProceeds: sum('saleProceeds'), detail: { peakDate: pd, lots: rows.length } };
+  }
   function prevDay(d) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); }
-  const api = { computeHolding, rateOn, rule115Rate, prevMonthEnd, priceOn };
+  const api = { computeHolding, aggregate, rateOn, rule115Rate, prevMonthEnd, priceOn };
   if (typeof module !== 'undefined') module.exports = api; else root.FACalc = api;
 })(this);

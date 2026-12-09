@@ -25,6 +25,7 @@
     <li>Handles partial sales (FIFO), dividends and multiple lots</li>
     <li>Runs in your browser: your numbers never leave your device</li>
   </ul>
+  <p class="muted">A calculation aid, not tax advice: every figure shows the shares, price and SBI rate behind it so you or your CA can check it.</p>
   <a class="btn" href="#tool">Start free</a>
   <span class="muted">Free preview. ₹499 to unlock all rows and the export, for every year from 2020 to 2025.</span>
 </section>
@@ -36,10 +37,12 @@
       <select id="year"></select>
       <small id="ayNote"></small>
     </label>
-    <label>Data last updated
-      <input id="dataDate" disabled>
+    <label>Rows in the report
+      <select id="mode"><option value="lot">One row per lot (most detailed)</option><option value="company">One row per company (lots combined)</option></select>
+      <small>Both are used in practice. Ask your CA if unsure.</small>
     </label>
   </div>
+  <p class="muted">Data: <input id="dataDate" disabled style="display:inline;width:auto;border:0;background:none;padding:0;margin:0"></p>
   <div id="holdings"></div>
   <button class="btn ghost" id="addHolding">+ Add a stock</button>
   <div class="actions">
@@ -53,13 +56,14 @@
   <h2>How the numbers are calculated</h2>
   <ol class="how">
     <li><b>Period:</b> 1 January to 31 December of the year you pick (for AY 2026-27, that is calendar year 2025).</li>
-    <li><b>Initial value:</b> shares × price on the acquisition date (your cost, or the closing price if you leave cost blank) × SBI TT buying rate on that date.</li>
+    <li><b>Initial value:</b> total cost in USD (or, if blank, shares × closing price on the acquisition date, the usual basis for RSU vests) × SBI TT buying rate on that date.</li>
     <li><b>Peak value:</b> for every trading day you held the lot: shares held × closing price × SBI TT buying rate that day. The highest one is reported, with its date.</li>
     <li><b>Closing value:</b> shares held on 31 December × last closing price of the year × SBI TT buying rate on 31 December (or the last earlier published rate).</li>
-    <li><b>Dividends and sale proceeds:</b> converted at the SBI TT buying rate on the last day of the month before the payment or sale (Rule 115).</li>
+    <li><b>Dividends and sale proceeds:</b> converted at the SBI TT buying rate on the date credited or the date of sale.</li>
+    <li>If SBI published no rate on a date (holiday or weekend), the previous working day's rate is used. Rates come from SBI's daily forex card rate PDFs, archived since January 2020.</li>
     <li>Sales are matched to your oldest lots first (FIFO), unless you choose a lot.</li>
   </ol>
-  <p class="muted">Prices are split-adjusted closing prices. Enter share counts in today's split-adjusted terms, which is how E*Trade and Schwab show your history.</p>
+  <p class="muted">Prices are split-adjusted daily closing prices. Enter share counts in today's split-adjusted terms (as E*Trade and Schwab show your history). Enter cost as a total in USD, which is not affected by splits.</p>
 </section>
 
 <section id="faq" class="wrap">
@@ -68,6 +72,7 @@
   <details><summary>Which table do RSUs and US shares go in?</summary><p>Table A3: foreign equity and debt interest held at any time during the calendar year. Dividends also go in Schedule FSI and OS, and sales in capital gains. FAready covers the Schedule FA numbers.</p></details>
   <details><summary>Is my data uploaded anywhere?</summary><p>No. All calculations run in your browser. Price and exchange-rate data are downloaded to your device; your holdings are never sent to us.</p></details>
   <details><summary>Is this tax advice?</summary><p>No. FAready is a calculation tool. It shows every input, rate and date it used so you or your CA can verify each number.</p></details>
+  <details><summary>One row per lot or per company?</summary><p>Both are seen in practice. Per lot keeps each vest or purchase with its own date and is the most detailed. Per company combines lots: the earliest date, summed values, and the peak of the combined holding. Choose the one you or your CA prefer and use it consistently.</p></details>
   <details><summary>Refunds?</summary><p>If the calculator can't handle your holdings, email us within 7 days for a full refund. See the <a href="refund.html">refund policy</a>.</p></details>
 </section>
 
