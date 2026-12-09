@@ -82,17 +82,17 @@ function entity(t){ const e=(window.FA_ENTITIES||{})[t]; return e? {name:e[0],ad
 function showResults(rows){
   const R=$('#results'); if(!rows.length){ R.innerHTML='<p class="muted">No lots were held during this year.</p>'; return; }
   const open=unlocked();
-  const body=rows.map((r,i)=>{ const e=entity(r.ticker); const hide=!open&&i>0; const c=hide?'num blur':'num';
+  const body=rows.map((r,i)=>{ const e=entity(r.ticker); const hide=!open&&i>0; const c=hide?'num blur':'num'; const cx=open?'num':'num blur'; // free preview: only the first row's peak value
     const p=r.detail.peakInfo, cl=r.detail.closeInfo;
     return `<tr><td>${esc(e.country)}</td><td>${esc(e.name)}<br><small>${hide?'':esc(e.addr)}</small></td><td>${hide?'':esc(e.zip)}</td><td>Company</td><td>${r.acquired}</td>
-      <td class="${c}">${fmt(r.initial)}<small>${hide?'':`${r.qty} × $${r.detail.acqPrice} × ${r.detail.acqRate}`}</small></td>
+      <td class="${cx}">${fmt(r.initial)}<small>${!open?'':`${r.qty} × $${r.detail.acqPrice} × ${r.detail.acqRate}`}</small></td>
       <td class="${c}">${fmt(r.peak)}<small>${hide||!p?'':`${p.date}: ${+p.qty.toFixed(4)} × $${p.price} × ${p.rate}`}</small></td>
-      <td class="${c}">${fmt(r.closing)}<small>${hide||!cl?'':`${+cl.qty.toFixed(4)} × $${cl.price} × ${cl.rate}`}</small></td>
-      <td class="${c}">${fmt(r.dividends)}</td><td class="${c}">${fmt(r.saleProceeds)}</td></tr>`; }).join('');
+      <td class="${cx}">${fmt(r.closing)}<small>${!open||!cl?'':`${+cl.qty.toFixed(4)} × $${cl.price} × ${cl.rate}`}</small></td>
+      <td class="${cx}">${fmt(r.dividends)}</td><td class="${cx}">${fmt(r.saleProceeds)}</td></tr>`; }).join('');
   R.innerHTML=`<div class="res"><h3>Schedule FA, Table A3: calendar year ${state.year}</h3>
   <div style="overflow-x:auto"><table><tr><th>Country</th><th>Name and address of entity</th><th>ZIP</th><th>Nature</th><th>Date acquired</th><th class="num">Initial value</th><th class="num">Peak value</th><th class="num">Closing value</th><th class="num">Gross amount credited (dividends)</th><th class="num">Gross proceeds from sale</th></tr>${body}</table></div>
   ${open?`<button class="btn" id="csv">Download CSV</button><button class="btn ghost" onclick="window.print()">Print / save PDF</button><p class="muted">Each figure shows shares × USD price × SBI TT rate used. Confirm entity addresses against the company's latest annual report.</p>`
-   :`<div class="paywall"><b>${rows.length} row${rows.length>1?'s':''} calculated.</b> The first row is shown free so you can check our method. Unlock all rows, the calculation trail and CSV export for <b>₹${CONFIG.price}</b>. One payment covers every year from 2020 to 2025 on this device.<br>${CONFIG.payUrl?`<a class="btn" id="pay" href="${CONFIG.payUrl}">Unlock for ₹${CONFIG.price}</a>`:`<button class="btn" id="pay">Unlock for ₹${CONFIG.price}</button><span class="muted"> Payments open in a few days.</span>`}</div>`}</div>`;
+   :`<div class="paywall"><b>${rows.length} row${rows.length>1?'s':''} calculated.</b> The peak value of the first lot is shown free so you can check our method. Unlock every column for every lot, the calculation trail and CSV export for <b>₹${CONFIG.price}</b>. One payment covers every year from 2020 to 2025 on this device.<br>${CONFIG.payUrl?`<a class="btn" id="pay" href="${CONFIG.payUrl}">Unlock for ₹${CONFIG.price}</a>`:`<button class="btn" id="pay">Unlock for ₹${CONFIG.price}</button><span class="muted"> Payments open in a few days.</span>`}</div>`}</div>`;
   const csv=$('#csv'); if(csv) csv.onclick=()=>downloadCsv(rows);
 }
 
