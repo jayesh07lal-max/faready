@@ -9,9 +9,12 @@ function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const MASK = '₹ ••,••,•••';
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NS='faready-fa26';
+function track(k){ try{ fetch(`https://abacus.jasoncameron.dev/hit/${NS}/${k}`,{keepalive:true,mode:'cors'}).catch(()=>{}); }catch(e){} }
 function unlocked(){ return !!localStorage.getItem(UNLOCK); }
 
 async function init(){
+  if(!sessionStorage.getItem('fa_v')){ sessionStorage.setItem('fa_v','1'); track('visit'); }
   const ys=$('#year'); for(let y=2025;y>=2020;y--){ const o=document.createElement('option'); o.value=y; o.textContent=`${y} (Jan–Dec) → AY ${y+1}-${String(y+2).slice(2)}`; ys.appendChild(o);} ys.value=state.year;
   ys.onchange=()=>{ state.year=+ys.value; save(); $('#results').innerHTML=''; };
   try{
@@ -74,6 +77,7 @@ async function calculate(){
       all.push(...out.rows);
     }catch(e){ warns.push(e.message); }
   }
+  if(all.length){ track('calc'); if(all.length>1) track('calc_multi'); }
   W.innerHTML=warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('');
   showResults(all);
 }
@@ -95,6 +99,7 @@ function showResults(rows){
   ${open?`<button class="btn" id="csv">Download CSV</button><button class="btn ghost" onclick="window.print()">Print / save PDF</button><p class="muted">Each figure shows shares × USD price × SBI TT rate used. Confirm entity addresses against the company's latest annual report.</p>`
    :`<div class="paywall"><b>${rows.length} row${rows.length>1?'s':''} calculated.</b> The peak value of the first lot is shown free so you can check our method. Unlock every column for every lot, the calculation trail and CSV export for <b>₹${CONFIG.price}</b>. One payment covers every year from 2020 to 2025 on this device.<br>${CONFIG.payUrl?`<a class="btn" id="pay" href="${CONFIG.payUrl}">Unlock for ₹${CONFIG.price}</a>`:`<button class="btn" id="pay">Unlock for ₹${CONFIG.price}</button><span class="muted"> Payments open in a few days.</span>`}</div>`}</div>`;
   const csv=$('#csv'); if(csv) csv.onclick=()=>downloadCsv(rows);
+  const pay=$('#pay'); if(pay) pay.addEventListener('click',()=>track('unlock_click'));
 }
 
 function downloadCsv(rows){
