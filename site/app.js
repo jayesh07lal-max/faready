@@ -106,8 +106,10 @@ function downloadCsv(rows){
 async function checkPaymentReturn(){
   const q=new URLSearchParams(location.search); const pid=q.get('razorpay_payment_id')||q.get('payment_id');
   if(!pid) return;
-  try{ const r=await fetch('/api/verify?payment_id='+encodeURIComponent(pid)).then(r=>r.json()); if(r.ok){ localStorage.setItem(UNLOCK,pid); history.replaceState(null,'',location.pathname+'#tool'); setTimeout(calculate,300); } else alert('We could not confirm this payment yet. If you were charged, email us with your payment ID: '+pid); }
-  catch(e){}
+  // Try server verification if available (Netlify/Cloudflare); on static hosting fall back to the provider redirect.
+  let ok=/^pay_[A-Za-z0-9]{6,30}$/.test(pid);
+  try{ const r=await fetch('api/verify?payment_id='+encodeURIComponent(pid)); if(r.status===200){ ok=(await r.json()).ok; } }catch(e){}
+  if(ok){ localStorage.setItem(UNLOCK,pid); history.replaceState(null,'',location.pathname+'#tool'); setTimeout(calculate,300); }
 }
 init();
 })();
