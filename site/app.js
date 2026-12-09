@@ -7,6 +7,7 @@ let state = JSON.parse(localStorage.getItem(KEY)||'null') || { year: 2025, holdi
 function blankHolding(t){ return { ticker:t||'', lots:[{date:'',qty:'',price:''}], sales:[], dividends:[] }; }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const MASK = '₹ ••,••,•••';
 const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function unlocked(){ return !!localStorage.getItem(UNLOCK); }
 
@@ -85,10 +86,10 @@ function showResults(rows){
   const body=rows.map((r,i)=>{ const e=entity(r.ticker); const hide=!open&&i>0; const c=hide?'num blur':'num'; const cx=open?'num':'num blur'; // free preview: only the first row's peak value
     const p=r.detail.peakInfo, cl=r.detail.closeInfo;
     return `<tr><td>${esc(e.country)}</td><td>${esc(e.name)}<br><small>${hide?'':esc(e.addr)}</small></td><td>${hide?'':esc(e.zip)}</td><td>Company</td><td>${r.acquired}</td>
-      <td class="${cx}">${fmt(r.initial)}<small>${!open?'':`${r.qty} × $${r.detail.acqPrice} × ${r.detail.acqRate}`}</small></td>
-      <td class="${c}">${fmt(r.peak)}<small>${hide||!p?'':`${p.date}: ${+p.qty.toFixed(4)} × $${p.price} × ${p.rate}`}</small></td>
-      <td class="${cx}">${fmt(r.closing)}<small>${!open||!cl?'':`${+cl.qty.toFixed(4)} × $${cl.price} × ${cl.rate}`}</small></td>
-      <td class="${cx}">${fmt(r.dividends)}</td><td class="${cx}">${fmt(r.saleProceeds)}</td></tr>`; }).join('');
+      <td class="${cx}">${open?fmt(r.initial):MASK}<small>${!open?'':`${r.qty} × $${r.detail.acqPrice} × ${r.detail.acqRate}`}</small></td>
+      <td class="${c}">${hide?MASK:fmt(r.peak)}<small>${hide||!p?'':`${p.date}: ${+p.qty.toFixed(4)} × $${p.price} × ${p.rate}`}</small></td>
+      <td class="${cx}">${open?fmt(r.closing):MASK}<small>${!open||!cl?'':`${+cl.qty.toFixed(4)} × $${cl.price} × ${cl.rate}`}</small></td>
+      <td class="${cx}">${open?fmt(r.dividends):MASK}</td><td class="${cx}">${open?fmt(r.saleProceeds):MASK}</td></tr>`; }).join('');
   R.innerHTML=`<div class="res"><h3>Schedule FA, Table A3: calendar year ${state.year}</h3>
   <div style="overflow-x:auto"><table><tr><th>Country</th><th>Name and address of entity</th><th>ZIP</th><th>Nature</th><th>Date acquired</th><th class="num">Initial value</th><th class="num">Peak value</th><th class="num">Closing value</th><th class="num">Gross amount credited (dividends)</th><th class="num">Gross proceeds from sale</th></tr>${body}</table></div>
   ${open?`<button class="btn" id="csv">Download CSV</button><button class="btn ghost" onclick="window.print()">Print / save PDF</button><p class="muted">Each figure shows shares × USD price × SBI TT rate used. Confirm entity addresses against the company's latest annual report.</p>`
