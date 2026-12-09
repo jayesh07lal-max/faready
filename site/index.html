@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule FA calculator for US stocks &amp; RSUs (peak, closing value with SBI TT rate) | FAready</title>
+<meta name="description" content="Fill Schedule FA (Table A3) for your RSUs, ESPP and US stocks in minutes. Daily peak value, 31 Dec closing value and SBI TT buying rates computed automatically. For revised ITR and FAST-DS 2026.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap row">
+    <a class="brand" href="/">FA<span>ready</span></a>
+    <nav><a href="#tool">Calculator</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+  </div>
+</header>
+
+<div class="banner">Revised and belated ITRs for AY 2026-27, and the FAST-DS foreign asset disclosure window, close on <b>31 December 2026</b>. Missing Schedule FA can mean a ₹10 lakh penalty per year.</div>
+
+<section class="hero wrap">
+  <h1>Your Schedule FA, done in 5 minutes</h1>
+  <p class="lead">Enter your RSU vests, ESPP purchases or US stock buys. FAready finds the <b>peak value</b> across every trading day, the <b>31 December closing value</b>, and converts everything with the <b>SBI TT buying rate</b> for the exact date. You get every Table A3 column, ready to type into your ITR.</p>
+  <ul class="ticks">
+    <li>Daily prices for 150+ US stocks and ETFs, plus SBI TT rates since 2019</li>
+    <li>Handles partial sales (FIFO), dividends and multiple lots</li>
+    <li>Runs in your browser: your numbers never leave your device</li>
+  </ul>
+  <a class="btn" href="#tool">Start free</a>
+  <span class="muted">Free preview. ₹499 to unlock all rows and the export, for every year from 2019 to 2025.</span>
+</section>
+
+<section id="tool" class="wrap card">
+  <h2>Calculator</h2>
+  <div class="grid2">
+    <label>Calendar year to report
+      <select id="year"></select>
+      <small id="ayNote"></small>
+    </label>
+    <label>Data last updated
+      <input id="dataDate" disabled>
+    </label>
+  </div>
+  <div id="holdings"></div>
+  <button class="btn ghost" id="addHolding">+ Add a stock</button>
+  <div class="actions">
+    <button class="btn" id="calc">Calculate Schedule FA</button>
+  </div>
+  <div id="warnings"></div>
+  <div id="results"></div>
+</section>
+
+<section id="how" class="wrap">
+  <h2>How the numbers are calculated</h2>
+  <ol class="how">
+    <li><b>Period:</b> 1 January to 31 December of the year you pick (for AY 2026-27, that is calendar year 2025).</li>
+    <li><b>Initial value:</b> shares × price on the acquisition date (your cost, or the closing price if you leave cost blank) × SBI TT buying rate on that date.</li>
+    <li><b>Peak value:</b> for every trading day you held the lot: shares held × closing price × SBI TT buying rate that day. The highest one is reported, with its date.</li>
+    <li><b>Closing value:</b> shares held on 31 December × last closing price of the year × SBI TT buying rate on 31 December (or the last earlier published rate).</li>
+    <li><b>Dividends and sale proceeds:</b> converted at the SBI TT buying rate on the last day of the month before the payment or sale (Rule 115).</li>
+    <li>Sales are matched to your oldest lots first (FIFO), unless you choose a lot.</li>
+  </ol>
+  <p class="muted">Prices are split-adjusted closing prices. Enter share counts in today's split-adjusted terms, which is how E*Trade and Schwab show your history.</p>
+</section>
+
+<section id="faq" class="wrap">
+  <h2>FAQ</h2>
+  <details><summary>Do I need to report unvested RSUs?</summary><p>Commonly, only vested shares (shares you own) are reported in Table A3. Unvested units are a contingent right. Practice varies, so check with your tax adviser if unsure.</p></details>
+  <details><summary>Which table do RSUs and US shares go in?</summary><p>Table A3: foreign equity and debt interest held at any time during the calendar year. Dividends also go in Schedule FSI and OS, and sales in capital gains. FAready covers the Schedule FA numbers.</p></details>
+  <details><summary>Is my data uploaded anywhere?</summary><p>No. All calculations run in your browser. Price and exchange-rate data are downloaded to your device; your holdings are never sent to us.</p></details>
+  <details><summary>Is this tax advice?</summary><p>No. FAready is a calculation tool. It shows every input, rate and date it used so you or your CA can verify each number.</p></details>
+  <details><summary>Refunds?</summary><p>If the calculator can't handle your holdings, email us within 7 days for a full refund. See the <a href="refund.html">refund policy</a>.</p></details>
+</section>
+
+<footer class="wrap foot">
+  <span>© 2026 FAready</span>
+  <a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a href="contact.html">Contact</a>
+  <p class="muted">FAready is a calculation tool, not a tax adviser. Verify figures before filing.</p>
+</footer>
+
+<script src="calc.js"></script>
+<script src="entities.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

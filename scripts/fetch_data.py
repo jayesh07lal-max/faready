@@ -53,5 +53,6 @@ def fetch_ttbr():
     print("ttbr rows:", len(ds), ds[0], ds[-1])
 
 if __name__ == "__main__":
+    os.makedirs(os.path.join(ROOT, "data", "prices"), exist_ok=True)
     fetch_ttbr()
     fetch_prices()
