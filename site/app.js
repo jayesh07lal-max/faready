@@ -62,7 +62,7 @@ function render(){
   $('#ayNote').textContent = `Report holdings from 1 Jan ${state.year} to 31 Dec ${state.year}.`;
 }
 
-async function loadPx(t){ if(PX[t]) return PX[t]; const r=await fetch(`data/prices/${encodeURIComponent(t)}.json`); if(!r.ok) throw new Error(`No price data for ${t}. Email us to add it.`); return PX[t]=await r.json(); }
+async function loadPx(t){ if(PX[t]) return PX[t]; const r=await fetch(`data/prices/${encodeURIComponent(t)}.json`); if(!r.ok) throw new Error(`No price data for ${t}. Email aisetup2007@gmail.com to add it.`); return PX[t]=await r.json(); }
 
 async function calculate(){
   const W=$('#warnings'), R=$('#results'); W.innerHTML=''; R.innerHTML='Calculating…';
