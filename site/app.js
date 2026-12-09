@@ -11,7 +11,7 @@ const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>
 function unlocked(){ return !!localStorage.getItem(UNLOCK); }
 
 async function init(){
-  const ys=$('#year'); for(let y=2025;y>=2019;y--){ const o=document.createElement('option'); o.value=y; o.textContent=`${y} (Jan–Dec) → AY ${y+1}-${String(y+2).slice(2)}`; ys.appendChild(o);} ys.value=state.year;
+  const ys=$('#year'); for(let y=2025;y>=2020;y--){ const o=document.createElement('option'); o.value=y; o.textContent=`${y} (Jan–Dec) → AY ${y+1}-${String(y+2).slice(2)}`; ys.appendChild(o);} ys.value=state.year;
   ys.onchange=()=>{ state.year=+ys.value; save(); $('#results').innerHTML=''; };
   try{
     [TTBR, TICKERS] = await Promise.all([fetch('data/ttbr_usd.json').then(r=>r.json()), fetch('data/tickers.json').then(r=>r.json())]);
@@ -92,7 +92,7 @@ function showResults(rows){
   R.innerHTML=`<div class="res"><h3>Schedule FA, Table A3: calendar year ${state.year}</h3>
   <div style="overflow-x:auto"><table><tr><th>Country</th><th>Name and address of entity</th><th>ZIP</th><th>Nature</th><th>Date acquired</th><th class="num">Initial value</th><th class="num">Peak value</th><th class="num">Closing value</th><th class="num">Gross amount credited (dividends)</th><th class="num">Gross proceeds from sale</th></tr>${body}</table></div>
   ${open?`<button class="btn" id="csv">Download CSV</button><button class="btn ghost" onclick="window.print()">Print / save PDF</button><p class="muted">Each figure shows shares × USD price × SBI TT rate used. Confirm entity addresses against the company's latest annual report.</p>`
-   :`<div class="paywall"><b>${rows.length} row${rows.length>1?'s':''} calculated.</b> The first row is shown free so you can check our method. Unlock all rows, the calculation trail and CSV export for <b>₹${CONFIG.price}</b>. One payment covers every year from 2019 to 2025 on this device.<br>${CONFIG.payUrl?`<a class="btn" id="pay" href="${CONFIG.payUrl}">Unlock for ₹${CONFIG.price}</a>`:`<button class="btn" id="pay">Unlock for ₹${CONFIG.price}</button><span class="muted"> Payments open in a few days.</span>`}</div>`}</div>`;
+   :`<div class="paywall"><b>${rows.length} row${rows.length>1?'s':''} calculated.</b> The first row is shown free so you can check our method. Unlock all rows, the calculation trail and CSV export for <b>₹${CONFIG.price}</b>. One payment covers every year from 2020 to 2025 on this device.<br>${CONFIG.payUrl?`<a class="btn" id="pay" href="${CONFIG.payUrl}">Unlock for ₹${CONFIG.price}</a>`:`<button class="btn" id="pay">Unlock for ₹${CONFIG.price}</button><span class="muted"> Payments open in a few days.</span>`}</div>`}</div>`;
   const csv=$('#csv'); if(csv) csv.onclick=()=>downloadCsv(rows);
 }
 

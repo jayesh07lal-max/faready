@@ -8,7 +8,7 @@ Runs in GitHub Actions. Writes:
 import csv, io, json, os, sys, urllib.request
 import yfinance as yf
 
-START = "2019-01-01"
+START = "2019-01-01"  # TTBR archive starts Jan 2020
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TICKERS = [t.strip().upper() for t in open(os.path.join(ROOT, "scripts", "tickers.txt")) if t.strip() and not t.startswith("#")]
 
